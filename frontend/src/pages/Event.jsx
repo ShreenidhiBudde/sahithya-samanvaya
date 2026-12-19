@@ -3,6 +3,7 @@ import { api, useApi } from '../api'
 import { useAuth } from '../auth'
 import { fmtDateTime } from '../time'
 import StatusBadge from '../components/StatusBadge'
+import RegistrationPanel from '../components/RegistrationPanel'
 import Page from '../components/Page'
 
 const Row = ({ label, children }) => (
@@ -54,7 +55,7 @@ export default function Event() {
           </Row>
         )}
       </dl>
-
+      <RegistrationPanel event={e} />
       {e.description && <p className="mt-6 whitespace-pre-line">{e.description}</p>}
       {e.rules && (
         <>
@@ -70,6 +71,7 @@ export default function Event() {
       {user?.role === 'admin' && (
         <div className="mt-6 flex gap-3 text-base font-bold">
           <Link to={`/admin/events/${e.id}/edit`} className="rounded bg-maroon px-4 py-2 text-ivory">Edit event</Link>
+          <Link to={`/admin/events/${e.id}/registrations`} className="rounded border border-maroon px-4 py-2 text-maroon">Registrations</Link>
           <button onClick={remove} className="rounded border border-maroon/40 px-4 py-2 text-maroon/70">Delete</button>
         </div>
       )}

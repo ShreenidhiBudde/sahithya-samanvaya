@@ -3,6 +3,11 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from fastapi import HTTPException
+
+from app.deps import is_student
+from app.schemas import ProfileIn
+from app.years import academic_start, parse_student_email, year_of_study
 
 from app.config import settings
 from app.database import get_db
@@ -55,6 +60,11 @@ async def callback(request: Request, db: Session = Depends(get_db)):
         db.add(user)
     elif user.name == "Admin" and info.get("name"):
         user.name = info["name"]  # fills in the seeded admin's real name
+
+    if user.admission_year is None:
+        parsed = parse_student_email(email)
+        if parsed:
+            user.admission_year, user.roll_number = parsed
     if user.is_active is False:
         return RedirectResponse(f"{settings.FRONTEND_URL}/?login_error=disabled")
     db.commit()
@@ -64,9 +74,33 @@ async def callback(request: Request, db: Session = Depends(get_db)):
     return RedirectResponse(settings.FRONTEND_URL)
 
 
+def user_out(user: User) -> dict:
+    return {
+        "id": user.id, "email": user.email, "name": user.name, "role": user.role,
+        "is_student": is_student(user), "admission_year": user.admission_year,
+        "roll_number": user.roll_number, "year_of_study": year_of_study(user.admission_year),
+    }
+
+
 @router.get("/me")
 def me(user: User = Depends(get_current_user)):
-    return {"id": user.id, "email": user.email, "name": user.name, "role": user.role}
+    return user_out(user)
+
+
+@router.patch("/profile")
+def update_profile(body: ProfileIn, db: Session = Depends(get_db),
+                   user: User = Depends(get_current_user)):
+    if not is_student(user):
+        raise HTTPException(403, "Only students have this profile")
+    if user.admission_year is not None:
+        raise HTTPException(403, "Already set. Contact the core team to change it.")
+    start = academic_start()
+    if not (start - 6 <= body.admission_year <= start):
+        raise HTTPException(422, "Please enter a valid admission year")
+    user.admission_year = body.admission_year
+    user.roll_number = body.roll_number.upper() if body.roll_number else None
+    db.commit()
+    return user_out(user)
 
 
 @router.post("/logout")

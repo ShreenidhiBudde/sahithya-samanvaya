@@ -75,3 +75,7 @@ class EventPatch(_TZBase):
     registration_close_at: datetime | None = None
     manual_status: ManualStatus | None = None
     status_note: str | None = Field(default=None, max_length=300)
+
+class ProfileIn(BaseModel):
+    admission_year: int
+    roll_number: str | None = Field(default=None, pattern=r"^[A-Za-z0-9]{4,20}$")

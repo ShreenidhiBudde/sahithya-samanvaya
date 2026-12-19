@@ -4,6 +4,17 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User
 
+STUDENT_SUFFIX = "@students.iitmandi.ac.in"
+
+
+def is_student(user: User) -> bool:
+    return user.email.lower().endswith(STUDENT_SUFFIX)
+
+
+def get_optional_user(request: Request, db: Session = Depends(get_db)) -> User | None:
+    uid = request.session.get("uid")
+    user = db.get(User, uid) if uid else None
+    return user if user and user.is_active else None
 
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     uid = request.session.get("uid")

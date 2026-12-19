@@ -3,6 +3,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
 from app.routers import auth, events, festivals
+from app.routers import auth, events, festivals, registrations
 
 app = FastAPI(title="Sahithya Samanvaya API")
 
@@ -17,6 +18,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(festivals.router)
 app.include_router(events.router)
+app.include_router(registrations.router)
 
 @app.get("/api/health")
 def health():
