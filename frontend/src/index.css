@@ -10,7 +10,7 @@
   --color-marigold: #E8741E;
   --color-ink: #2A1A14;
   --font-display: "Rozha One", serif;
-  --font-body: "Mukta", sans-serif;
+  --font-body: "Poppins", sans-serif;
 }
 
 body {
@@ -18,3 +18,24 @@ body {
   color: var(--color-ink);
   font-family: var(--font-body);
 }
+html { font-size: 17px; }
+@media (min-width: 1280px) { html { font-size: 18px; } }
+
+/* zari saree border */
+.saree-border {
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #7A1E2C 0 10px, #D9A23A 10px 14px);
+  border-block: 2px solid #D9A23A;
+}
+
+/* kolam dot grid, very faint */
+.kolam {
+  background-image:
+    radial-gradient(circle, rgba(122, 30, 44, 0.10) 2px, transparent 2.5px),
+    radial-gradient(circle, rgba(122, 30, 44, 0.10) 2px, transparent 2.5px);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+@keyframes pulse-dot { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+.pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }

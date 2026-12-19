@@ -1,38 +1,28 @@
-import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import AdminOnly from './components/AdminOnly'
+import Home from './pages/Home'
+import Festival from './pages/Festival'
+import Event from './pages/Event'
+import FestivalForm from './pages/admin/FestivalForm'
+import EventForm from './pages/admin/EventForm'
+import Page from './components/Page'
+
+const admin = el => <AdminOnly>{el}</AdminOnly>
 
 export default function App() {
-  const [user, setUser] = useState(undefined)
-
-  useEffect(() => {
-    fetch('/api/auth/me')
-      .then(r => (r.ok ? r.json() : null))
-      .then(setUser)
-      .catch(() => setUser(null))
-  }, [])
-
-  const logout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' })
-    setUser(null)
-  }
-
   return (
-    <div className="p-10">
-      <h1 className="font-display text-5xl text-maroon">Sahithya Samanvaya</h1>
-      <p className="mt-2 text-peacock">Telugu Community, IIT Mandi</p>
-
-      {user === undefined && <p className="mt-6">Checking login...</p>}
-      {user === null && (
-        <a href="/api/auth/login"
-           className="mt-6 inline-block rounded bg-maroon px-5 py-2 text-ivory">
-          Login with institute email
-        </a>
-      )}
-      {user && (
-        <p className="mt-6">
-          Logged in as <b>{user.name}</b> ({user.email}), role: <b>{user.role}</b>{' '}
-          <button onClick={logout} className="ml-3 underline">Logout</button>
-        </p>
-      )}
-    </div>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/festivals/:id" element={<Festival />} />
+        <Route path="/events/:id" element={<Event />} />
+        <Route path="/admin/festivals/new" element={admin(<FestivalForm />)} />
+        <Route path="/admin/festivals/:id/edit" element={admin(<FestivalForm />)} />
+        <Route path="/admin/festivals/:fid/events/new" element={admin(<EventForm />)} />
+        <Route path="/admin/events/:id/edit" element={admin(<EventForm />)} />
+        <Route path="*" element={<Page><p>Page not found.</p></Page>} />
+      </Route>
+    </Routes>
   )
 }
