@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #FBF3E2;
+  --color-sandal: #F1E2C3;
+  --color-maroon: #7A1E2C;
+  --color-maroon-deep: #4A1019;
+  --color-gold: #D9A23A;
+  --color-peacock: #1F5F54;
+  --color-marigold: #E8741E;
+  --color-ink: #2A1A14;
+  --font-display: "Rozha One", serif;
+  --font-body: "Mukta", sans-serif;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
