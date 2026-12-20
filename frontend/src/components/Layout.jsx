@@ -39,8 +39,15 @@ export default function Layout() {
           </Link>
           <nav className="flex flex-wrap items-center gap-6 text-lg font-medium">
             <Link to="/" className="hover:text-gold">Home</Link>
+            <Link to="/about" className="hover:text-gold">About</Link>
+            <Link to="/faq" className="hover:text-gold">FAQ</Link>
             <Link to="/complaints" className="hover:text-gold">Complaint box</Link>
-            {user?.role === 'admin' && <ComplaintsLink />}
+            {user?.role === 'admin' && (
+              <>
+                <ComplaintsLink />
+                <Link to="/admin/committee" className="hover:text-gold">Committee</Link>
+              </>
+            )}
             {!loading && (user ? (
               <>
                 <span className="hidden text-ivory/75 sm:inline">{user.name}{user.role !== 'student' && ` · ${user.role}`}</span>
@@ -73,6 +80,7 @@ export default function Layout() {
             <a className="mt-1 block hover:underline" href={SITE.instagramUrl} target="_blank" rel="noreferrer">
               Instagram {SITE.instagramHandle}
             </a>
+            <Link className="mt-1 block hover:underline" to="/faq">FAQ</Link>
             <Link className="mt-1 block hover:underline" to="/complaints">Complaint box</Link>
           </div>
           <p className="text-sm text-ivory/60">

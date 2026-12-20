@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
-from app.routers import (auth, community, complaints, events, festivals,
+from app.routers import (auth, committee, community, complaints, events, festivals,
                          registrations, results, teams, volunteers)
 
 
@@ -35,6 +35,7 @@ app.include_router(results.router)
 app.include_router(volunteers.router)
 app.include_router(community.router)
 app.include_router(complaints.router)
+app.include_router(committee.router)
 
 
 @app.get("/api/health")
