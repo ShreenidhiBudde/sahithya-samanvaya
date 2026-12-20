@@ -37,7 +37,7 @@ def set_role(body: RoleIn, db: Session = Depends(get_db), admin: User = Depends(
     if u is None:
         if body.role == "student":
             raise HTTPException(404, "User not found")
-        if not email.endswith("@iitmandi.ac.in"):
+        if not email.endswith(("@students.iitmandi.ac.in","@iitmandi.ac.in")):
             raise HTTPException(422, "Use an IIT Mandi institute email")
         u = User(email=email, name=email.split("@")[0], is_placeholder=True)  # real name fills in at first login
         db.add(u)
