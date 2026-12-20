@@ -9,6 +9,7 @@ import EventForm from './pages/admin/EventForm'
 import Registrations from './pages/admin/Registrations'
 import TeamsResults from './pages/admin/TeamsResults'
 import Volunteers from './pages/admin/Volunteers'
+import Community from './pages/admin/Community'
 import Page from './components/Page'
 
 const admin = el => <AdminOnly>{el}</AdminOnly>
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/festivals/:id" element={<Festival />} />
         <Route path="/events/:id" element={<Event />} />
+        <Route path="/admin/community" element={admin(<Community />)} />
         <Route path="/admin/festivals/new" element={admin(<FestivalForm />)} />
         <Route path="/admin/festivals/:id/edit" element={admin(<FestivalForm />)} />
         <Route path="/admin/festivals/:id/volunteers" element={admin(<Volunteers />)} />

@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
-from app.routers import auth, events, festivals, registrations, results, teams, volunteers
+from app.routers import auth, community, events, festivals, registrations, results, teams, volunteers
 
 app = FastAPI(title="Sahithya Samanvaya API")
 
@@ -21,6 +21,7 @@ app.include_router(registrations.router)
 app.include_router(teams.router)
 app.include_router(results.router)
 app.include_router(volunteers.router)
+app.include_router(community.router)
 
 
 @app.get("/api/health")
