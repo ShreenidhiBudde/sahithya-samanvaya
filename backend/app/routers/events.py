@@ -13,7 +13,7 @@ from app.serializers import IST, event_out
 
 router = APIRouter(prefix="/api", tags=["events"])
 
-NULLABLE = {"registration_open_at", "registration_close_at", "status_note"}
+NULLABLE = {"registration_open_at", "registration_close_at", "status_note", "team_size_min", "team_size_max"}
 
 
 def validate_event(v: dict, festival: Festival):
@@ -27,6 +27,10 @@ def validate_event(v: dict, festival: Festival):
         raise HTTPException(422, "Registration needs both open and close times")
     if ro and rc and rc <= ro:
         raise HTTPException(422, "registration_close_at must be after registration_open_at")
+    if v["registration_mode"] == "self_teams":
+        lo, hi = v["team_size_min"], v["team_size_max"]
+        if not lo or not hi or lo > hi:
+            raise HTTPException(422, "Self-formed team events need a valid minimum and maximum team size")
 
 
 def get_event_or_404(db: Session, eid: int) -> Event:

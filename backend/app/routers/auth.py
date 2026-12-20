@@ -60,7 +60,9 @@ async def callback(request: Request, db: Session = Depends(get_db)):
         db.add(user)
     elif user.name == "Admin" and info.get("name"):
         user.name = info["name"]  # fills in the seeded admin's real name
-
+    if user.is_placeholder:
+        user.name = info.get("name") or user.name  # real Google name replaces what the captain typed
+        user.is_placeholder = False
     if user.admission_year is None:
         parsed = parse_student_email(email)
         if parsed:

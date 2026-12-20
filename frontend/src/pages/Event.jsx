@@ -3,8 +3,9 @@ import { api, useApi } from '../api'
 import { useAuth } from '../auth'
 import { fmtDateTime } from '../time'
 import StatusBadge from '../components/StatusBadge'
-import RegistrationPanel from '../components/RegistrationPanel'
 import Page from '../components/Page'
+import RegistrationPanel from '../components/RegistrationPanel'
+import TeamsAndResults from '../components/TeamsAndResults'
 
 const Row = ({ label, children }) => (
   <div className="grid grid-cols-3 gap-2 border-b border-gold/30 py-3">
@@ -47,7 +48,10 @@ export default function Event() {
         <Row label="Who can join">{e.eligibility === 'freshers_only' ? 'Freshers only' : 'Everyone'}</Row>
         {e.registration_mode !== 'none' && (
           <Row label="Registration">
-            {e.registration_mode === 'team' ? 'Team event (teams are formed by the committee)' : 'Individual'}
+            {{ individual: 'Individual',
+               core_teams: 'Register individually. The core team forms mixed-year teams.',
+               self_teams: `Form your own team of ${e.team_size_min} to ${e.team_size_max}. The captain registers everyone.`
+            }[e.registration_mode]}
             <br />
             <span className="text-base text-ink/70">
               Opens {fmtDateTime(e.registration_open_at)} · closes {fmtDateTime(e.registration_close_at)}
@@ -55,7 +59,10 @@ export default function Event() {
           </Row>
         )}
       </dl>
+
       <RegistrationPanel event={e} />
+      <TeamsAndResults event={e} />
+
       {e.description && <p className="mt-6 whitespace-pre-line">{e.description}</p>}
       {e.rules && (
         <>
@@ -64,14 +71,19 @@ export default function Event() {
         </>
       )}
 
-      <p className="mt-8 text-xm text-ink/60">
+      <p className="mt-8 text-sm text-ink/60">
         Last updated {fmtDateTime(e.updated_at)}{e.updated_by && ` by ${e.updated_by}`}
       </p>
 
       {user?.role === 'admin' && (
-        <div className="mt-6 flex gap-3 text-base font-bold">
+        <div className="mt-6 flex flex-wrap gap-3 text-base font-bold">
           <Link to={`/admin/events/${e.id}/edit`} className="rounded bg-maroon px-4 py-2 text-ivory">Edit event</Link>
-          <Link to={`/admin/events/${e.id}/registrations`} className="rounded border border-maroon px-4 py-2 text-maroon">Registrations</Link>
+          {e.registration_mode !== 'none' && (
+            <Link to={`/admin/events/${e.id}/registrations`} className="rounded border border-maroon px-4 py-2 text-maroon">Registrations</Link>
+          )}
+          {e.registration_mode !== 'none' && (
+            <Link to={`/admin/events/${e.id}/teams`} className="rounded border border-maroon px-4 py-2 text-maroon">Teams & results</Link>
+          )}
           <button onClick={remove} className="rounded border border-maroon/40 px-4 py-2 text-maroon/70">Delete</button>
         </div>
       )}

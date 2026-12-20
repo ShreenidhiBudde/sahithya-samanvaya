@@ -9,6 +9,7 @@ const EMPTY = {
   title: '', category: 'game', start_time: '', end_time: '', venue: '',
   description: '', rules: '', eligibility: 'open', registration_mode: 'none',
   registration_open_at: '', registration_close_at: '', manual_status: 'normal', status_note: '',
+  team_size_min: '', team_size_max: '',
 }
 
 export default function EventForm() {
@@ -31,6 +32,8 @@ export default function EventForm() {
         registration_open_at: toInputValue(x.registration_open_at),
         registration_close_at: toInputValue(x.registration_close_at),
         status_note: x.status_note ?? '',
+        team_size_min: x.team_size_min ?? '',
+        team_size_max: x.team_size_max ?? '',
       })
     }).catch(e => setError(e.message))
   }, [id])
@@ -46,6 +49,8 @@ export default function EventForm() {
       registration_open_at: fromInputValue(f.registration_open_at),
       registration_close_at: fromInputValue(f.registration_close_at),
       manual_status: f.manual_status, status_note: f.status_note.trim() || null,
+      team_size_min: f.registration_mode === 'self_teams' && f.team_size_min !== '' ? Number(f.team_size_min) : null,
+      team_size_max: f.registration_mode === 'self_teams' && f.team_size_max !== '' ? Number(f.team_size_max) : null,
     }
     try {
       if (id) await api(`/api/events/${id}`, { method: 'PATCH', body })
@@ -80,10 +85,21 @@ export default function EventForm() {
 
         <fieldset className="space-y-4 rounded border border-gold/60 p-4">
           <legend className="px-2 text-base font-bold text-maroon">Registration</legend>
-          <Field label="Mode" hint="Registration itself is built in a later step; this just stores the setting.">
+          <Field label="Mode" hint="Cricket: teams formed by core team. Badminton, rangoli etc.: teams as they wish. Culturals and puja: no registration.">
             <Select value={f.registration_mode} onChange={set('registration_mode')}
-              options={[['none', 'No registration'], ['individual', 'Individual'], ['team', 'Team (committee forms the teams)']]} />
+              options={[['none', 'No registration (culturals, puja, food)'], ['individual', 'Individual'],
+                        ['core_teams', 'Teams formed by core team'], ['self_teams', 'Teams as they wish']]} />
           </Field>
+          {f.registration_mode === 'self_teams' && (
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Min team size" hint="Including the captain">
+                <input required type="number" min="2" max="30" className={inputCls} value={f.team_size_min} onChange={set('team_size_min')} />
+              </Field>
+              <Field label="Max team size">
+                <input required type="number" min="2" max="30" className={inputCls} value={f.team_size_max} onChange={set('team_size_max')} />
+              </Field>
+            </div>
+          )}
           {needsReg && (
             <div className="grid grid-cols-2 gap-4">
               <Field label="Opens (IST)"><input required type="datetime-local" className={inputCls} value={f.registration_open_at} onChange={set('registration_open_at')} /></Field>

@@ -11,7 +11,7 @@ class Event(Base):
     __table_args__ = (
         CheckConstraint("end_time > start_time", name="ck_events_times"),
         CheckConstraint("manual_status IN ('normal','cancelled','rescheduled','delayed')", name="ck_events_manual_status"),
-        CheckConstraint("registration_mode IN ('none','individual','team')", name="ck_events_reg_mode"),
+        CheckConstraint("registration_mode IN ('none','individual','core_teams','self_teams')", name="ck_events_reg_mode"),
         CheckConstraint("category IN ('game','competition','cultural','food','puja','other')", name="ck_events_category"),
         CheckConstraint("eligibility IN ('open','freshers_only')", name="ck_events_eligibility"),
     )
@@ -33,6 +33,14 @@ class Event(Base):
 
     manual_status: Mapped[str] = mapped_column(String(12), default="normal", server_default="normal")
     status_note: Mapped[str | None] = mapped_column(String(300))
+
+    team_size_min: Mapped[int | None]   # self_teams only, counts the captain
+    team_size_max: Mapped[int | None]
+    teams_seed: Mapped[int | None]      # core_teams only
+    teams_published: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+
+    teams_seed: Mapped[int | None]
+    teams_published: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
 
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

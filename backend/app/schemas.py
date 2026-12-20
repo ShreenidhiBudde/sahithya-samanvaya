@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, field_validator
 
 Category = Literal["game", "competition", "cultural", "food", "puja", "other"]
 Eligibility = Literal["open", "freshers_only"]
-RegMode = Literal["none", "individual", "team"]
+RegMode = Literal["none", "individual", "core_teams", "self_teams"]
 ManualStatus = Literal["normal", "cancelled", "rescheduled", "delayed"]
 Semester = Literal["odd", "even"]
 VolOverride = Literal["auto", "open", "closed"]
@@ -59,6 +59,8 @@ class EventIn(_TZBase):
     registration_close_at: datetime | None = None
     manual_status: ManualStatus = "normal"
     status_note: str | None = Field(default=None, max_length=300)
+    team_size_min: int | None = Field(default=None, ge=2, le=30)
+    team_size_max: int | None = Field(default=None, ge=2, le=30)
 
 
 class EventPatch(_TZBase):
@@ -75,7 +77,9 @@ class EventPatch(_TZBase):
     registration_close_at: datetime | None = None
     manual_status: ManualStatus | None = None
     status_note: str | None = Field(default=None, max_length=300)
-
+    team_size_min: int | None = Field(default=None, ge=2, le=30)
+    team_size_max: int | None = Field(default=None, ge=2, le=30)
+    
 class ProfileIn(BaseModel):
     admission_year: int
     roll_number: str | None = Field(default=None, pattern=r"^[A-Za-z0-9]{4,20}$")

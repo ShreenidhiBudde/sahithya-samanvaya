@@ -4,14 +4,14 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
-from sqlalchemy import func, select
+from pydantic import BaseModel
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
 
 from app.database import get_db
 from app.deps import get_current_user, get_optional_user, is_student, require_role
-from app.models import AuditLog, Event, EventRegistration, User
+from app.models import AuditLog, Event, EventRegistration, Team, TeamMember, User
 from app.routers.events import get_event_or_404
 from app.years import year_of_study
 
@@ -55,6 +55,8 @@ def register(eid: int, db: Session = Depends(get_db), user: User = Depends(get_c
         raise HTTPException(403, "Only students can register")
     if e.registration_mode == "none":
         raise HTTPException(400, "This event has no registration")
+    if e.registration_mode == "self_teams":
+        raise HTTPException(400, "This is a team event. Please use the team form")
     if e.manual_status == "cancelled":
         raise HTTPException(400, "This event is cancelled")
     if window_state(e, datetime.now(timezone.utc)) != "open":
@@ -80,6 +82,8 @@ def register(eid: int, db: Session = Depends(get_db), user: User = Depends(get_c
 @router.delete("/events/{eid}/register")
 def withdraw(eid: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     e = get_event_or_404(db, eid)
+    if e.registration_mode == "self_teams":
+        raise HTTPException(400, "Team registrations are managed by the team captain")
     if window_state(e, datetime.now(timezone.utc)) != "open":
         raise HTTPException(403, "Registration has closed. Please contact the core team to be removed.")
     reg = _find(db, eid, user.id)
@@ -87,6 +91,7 @@ def withdraw(eid: int, db: Session = Depends(get_db), user: User = Depends(get_c
         raise HTTPException(404, "You are not registered")
     db.add(AuditLog(user_id=user.id, entity_type="registration", entity_id=reg.id,
                     action="delete", old_value=f"{user.email} withdrew from event {eid}"))
+    db.execute(delete(TeamMember).where(TeamMember.event_id == eid, TeamMember.user_id == user.id))
     db.delete(reg)
     db.commit()
     return {"ok": True}
@@ -146,9 +151,14 @@ def admin_remove(eid: int, uid: int, db: Session = Depends(get_db),
     target = db.get(User, uid)
     db.add(AuditLog(user_id=admin.id, entity_type="registration", entity_id=reg.id,
                     action="delete", old_value=f"{target.email} removed from event {eid} by admin"))
+    if db.scalar(select(Team.id).where(Team.event_id == eid, Team.captain_id == uid)):
+        raise HTTPException(400, "This person is a team captain. Delete the whole team from the Teams page instead")
+    db.execute(delete(TeamMember).where(TeamMember.event_id == eid, TeamMember.user_id == uid))
     db.delete(reg)
     db.commit()
     return {"ok": True}
+
+
 class YearFix(BaseModel):
     admission_year: int
 
