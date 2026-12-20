@@ -65,7 +65,7 @@ export default function FestivalForm() {
           <Field label="Ends"><input required type="date" className={inputCls} value={f.end_date} onChange={set('end_date')} /></Field>
         </div>
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Volunteer signup opens (IST)">
+          <Field label="Volunteer signup opens (IST)" hint="Leave both blank on a new festival to use the default: opens 10 days before, closes 2 days before">
             <input type="datetime-local" className={inputCls} value={f.volunteer_open_at} onChange={set('volunteer_open_at')} />
           </Field>
           <Field label="Volunteer signup closes (IST)">

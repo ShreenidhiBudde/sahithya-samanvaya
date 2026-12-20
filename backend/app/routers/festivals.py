@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -22,6 +22,12 @@ def validate_festival(v: dict):
     o, c = v["volunteer_open_at"], v["volunteer_close_at"]
     if o and c and c <= o:
         raise HTTPException(422, "volunteer_close_at must be after volunteer_open_at")
+
+
+def default_window(start_date):
+    opens = datetime.combine(start_date - timedelta(days=10), time(0, 0), tzinfo=IST)
+    closes = datetime.combine(start_date - timedelta(days=2), time(23, 59), tzinfo=IST)
+    return opens, closes
 
 
 def get_festival_or_404(db: Session, fid: int) -> Festival:
@@ -61,8 +67,11 @@ def festival_detail(fid: int, db: Session = Depends(get_db)):
 @router.post("", status_code=201)
 def create_festival(body: FestivalIn, db: Session = Depends(get_db),
                     user: User = Depends(require_role("admin"))):
-    validate_festival(body.model_dump())
-    f = Festival(**body.model_dump(), updated_by_id=user.id)
+    data = body.model_dump()
+    if data["volunteer_open_at"] is None and data["volunteer_close_at"] is None:
+        data["volunteer_open_at"], data["volunteer_close_at"] = default_window(data["start_date"])
+    validate_festival(data)
+    f = Festival(**data, updated_by_id=user.id)
     db.add(f)
     log_create(db, user, "festival", f, f"{f.name} {f.academic_year}")
     db.commit()

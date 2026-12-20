@@ -3,6 +3,7 @@ import { api, useApi } from '../api'
 import { useAuth } from '../auth'
 import { dayKey, fmtDateOnly, fmtDay, fmtTime } from '../time'
 import StatusBadge from '../components/StatusBadge'
+import VolunteerPanel from '../components/VolunteerPanel'
 import Page from '../components/Page'
 import { Diamond } from '../components/Ornaments'
 
@@ -17,7 +18,7 @@ function EventCard({ e }) {
       } ${dim ? 'opacity-75' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-xm font-bold uppercase tracking-widest text-peacock">{CATEGORY[e.category]}</p>
+          <p className="text-sm font-bold uppercase tracking-widest text-peacock">{CATEGORY[e.category]}</p>
           <h3 className={`font-display text-2xl text-maroon ${e.status === 'cancelled' ? 'line-through' : ''}`}>{e.title}</h3>
         </div>
         <StatusBadge status={e.status} />
@@ -61,7 +62,7 @@ export default function Festival() {
     <Page>
       <div className="text-center">
         <Diamond className="text-2xl" />
-        <p className="mt-1 text-xm font-bold uppercase tracking-widest text-peacock">
+        <p className="mt-1 text-sm font-bold uppercase tracking-widest text-peacock">
           {f.semester} semester · {f.academic_year}
         </p>
         <h1 className="font-display text-5xl text-maroon">{f.name}</h1>
@@ -71,6 +72,7 @@ export default function Festival() {
       {isAdmin && (
         <div className="mt-6 flex flex-wrap justify-center gap-3 text-base font-bold">
           <Link to={`/admin/festivals/${f.id}/events/new`} className="rounded bg-maroon px-4 py-2 text-ivory">+ Add event</Link>
+          <Link to={`/admin/festivals/${f.id}/volunteers`} className="rounded border border-maroon px-4 py-2 text-maroon">Volunteers</Link>
           <Link to={`/admin/festivals/${f.id}/edit`} className="rounded border border-maroon px-4 py-2 text-maroon">Edit festival</Link>
           <button onClick={remove} className="rounded border border-maroon/40 px-4 py-2 text-maroon/70">Delete</button>
         </div>
@@ -84,6 +86,8 @@ export default function Festival() {
           <p className="mt-1 text-ink">{live.map(e => `${e.title} (${e.venue})`).join(' · ')}</p>
         </div>
       )}
+
+      <VolunteerPanel festival={f} />
 
       {events.length === 0 && <p className="mt-10 text-center text-ink/70">Events will be announced soon.</p>}
 
