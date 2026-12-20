@@ -69,7 +69,7 @@ export default function Complaint() {
           ) : (
             <p>
               <b>Confidential:</b> you must be logged in, and your name is saved with the complaint.
-              It is visible to <b>all 5 core team members</b>, including a member you may be complaining about.
+              It is visible to <b>all core team members</b>, including a member you may be complaining about.
             </p>
           )}
           {target === 'core_member' && (
