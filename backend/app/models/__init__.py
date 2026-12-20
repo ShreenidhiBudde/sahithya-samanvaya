@@ -9,3 +9,4 @@ from app.models.team import Team, TeamMember  # noqa: F401
 from app.models.result import Result  # noqa: F401
 from app.models.volunteer import VolunteerSignup  # noqa: F401
 from app.models.community import CommunityMember  # noqa: F401
+from app.models.complaint import Complaint  # noqa: F401

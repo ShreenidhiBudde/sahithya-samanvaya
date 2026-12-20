@@ -1,8 +1,20 @@
+import logging
+
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
-from app.routers import auth, community, events, festivals, registrations, results, teams, volunteers
+from app.routers import (auth, community, complaints, events, festivals,
+                         registrations, results, teams, volunteers)
+
+
+class _HideAnonymous(logging.Filter):
+    """Keep IP and time of anonymous complaints out of the server log."""
+    def filter(self, record: logging.LogRecord) -> bool:
+        return "/api/complaints/anonymous" not in record.getMessage()
+
+
+logging.getLogger("uvicorn.access").addFilter(_HideAnonymous())
 
 app = FastAPI(title="Sahithya Samanvaya API")
 
@@ -22,6 +34,7 @@ app.include_router(teams.router)
 app.include_router(results.router)
 app.include_router(volunteers.router)
 app.include_router(community.router)
+app.include_router(complaints.router)
 
 
 @app.get("/api/health")
